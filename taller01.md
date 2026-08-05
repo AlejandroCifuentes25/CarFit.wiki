@@ -133,15 +133,6 @@ classDiagram
     Notificador <|.. NotificadorEmail : realiza
 ```
 
-**Notación UML aplicada:**
-
-- `+` público / `-` privado — el estado interno del Builder (`_placa`, `_precio`...) y el registro de las Factories son privados; solo los métodos fluidos y `crear()` son públicos.
-- `<<estereotipo>>` — clasifica cada clase por su rol: `<<Builder>>` y `<<Factory>>` marcan los dos patrones creacionales que evalúa la rúbrica; `<<interface>>` marca los puertos (contratos); `<<MOCK>>`/`<<REAL>>` marcan las implementaciones intercambiables.
-- Flecha punteada abierta (`..>`) — **dependencia**: una clase usa a otra de forma transitoria (variable local, parámetro o valor de retorno), sin guardarla como atributo. Así se relacionan la Vista con el Servicio, el Servicio con el Builder, el Builder con `Carro`, y cada Factory con las clases que instancia.
-- Flecha sólida (`-->`) — **asociación**: el Servicio sí guarda `_validador` y `_notificador` como atributos propios, y apunta a la **interfaz**, no a la clase concreta (así se ve la Inversión de Dependencias).
-- Diamante hueco (`o--`) — **agregación**: el Builder agrega los `DocumentoCarro` que recibe, pero no es dueño de su ciclo de vida.
-- Triángulo hueco punteado (`<|..`) — **realización**: `ValidadorDocumentalMock`/`Runt` y `NotificadorConsola`/`Email` implementan el contrato de su interfaz.
-
 # Decisiones de diseño
 
 | Decisión | Justificación |
