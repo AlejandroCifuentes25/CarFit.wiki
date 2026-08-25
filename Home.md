@@ -2,7 +2,7 @@
 
 **Entregables**
 
-1. [Entrega 1:  Núcleo de Negocio y Exposición de API Profesional](https://github.com/AlejandroCifuentes25/CarFit/wiki/Entrega-%231:--Núcleo-de-Negocio-y-Exposición-de-API-Profesional)
+1. [Entrega 1:  Núcleo de Negocio y Exposición de API Profesional](https://github.com/AlejandroCifuentes25/CarFit/wiki/Entrega-%231)
 2. [Entrega 2]()
 
 **Talleres**
