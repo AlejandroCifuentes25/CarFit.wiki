@@ -1,7 +1,5 @@
-Entrega #1: Núcleo de Negocio y Exposición de API Profesional
-
-# Table of Contents
-* [1. Introduction](#Introduction)
+# Tabla de Contenidos
+* [1. Justificación de la estructura de carpetas](#carpeta)
      * [1.1. Product perspective](#ProductPer)
      * [1.2. Product functions](#ProductFunc)
      * [1.3. User characteristics](#UserCha)
@@ -14,3 +12,5 @@ Entrega #1: Núcleo de Negocio y Exposición de API Profesional
      * [3.4. Constraints](#constr)
 * [4. Video](#video)
 * [5. Project management](#PM)
+
+## <a id="carpeta"> 1. Justificación de la estructura de carpetas </a>
