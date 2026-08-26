@@ -5,7 +5,7 @@
 
 ## <a id="carpeta"> 1. Justificación de la estructura de carpetas </a>
 
-La estructura del proyecto separa las responsabilidades de la aplicación en **diferentes capas**. La **carpeta api** concentra la exposición de los servicios mediante Django REST Framework, incluyendo serializers, views, urls y manejo de errores. De esta manera, la lógica relacionada con HTTP y la comunicación con el cliente queda separada de la lógica propia del negocio.
+La estructura del proyecto se eligió de esta manera buscando separar las responsabilidades de la aplicación en **diferentes capas**. La **carpeta api** concentra la exposición de los servicios mediante Django REST Framework, incluyendo serializers, views, urls y manejo de errores. De esta manera, la lógica relacionada con HTTP y la comunicación con el cliente queda separada de la lógica propia del negocio.
 
 La **carpeta domain** contiene los elementos relacionados directamente con el dominio del negocio, como los builders, las abstracciones definidas mediante ports, las excepciones y otros componentes que representan reglas o comportamientos que no deberían depender directamente de Django o de una tecnología externa. Esto facilita aplicar principios SOLID, especialmente el principio de inversión de dependencias, ya que el dominio puede depender de abstracciones en lugar de implementaciones concretas.
 
@@ -20,3 +20,5 @@ La principal razón para utilizar esta estructura pensando en una futura migraci
 <img width="658" height="590" alt="Screenshot 2026-08-25 at 8 31 23 PM" src="https://github.com/user-attachments/assets/c7c8a850-f88f-4b93-a8c6-4dc8cc5b8ed7" />
 
 ## <a id="api"> 3. Preparación para APIGateway </a>
+
+El sistema está preparado para una futura incorporación de un API Gateway porque actualmente centraliza la comunicación con el cliente mediante una capa de API construida con DRF, CBV, serializadores y rutas independientes de la lógica de negocio. Esto permite que, en una evolución hacia una arquitectura distribuida, el Gateway pueda convertirse en el punto único de entrada, encargándose de funciones como autenticación, enrutamiento y control de acceso, mientras dirige cada solicitud al servicio correspondiente. Además, la separación entre API, dominio e infraestructura facilita aplicar posteriormente el Strangler Pattern, permitiendo extraer funcionalidades del monolito progresivamente sin modificar directamente al cliente.
