@@ -57,6 +57,7 @@ flowchart TD
     Nginx ==>|"Rutas Legacy: /api/v1/*, /*"| Django
     Nginx ==>|"Tráfico Estrangulado: /api/v2/pagos/*"| Flask
 
+
     Django -.->|"1. Petición HTTP interna\npara delegar cobro del carrito"| Flask
     Flask -.->|"2. Respuesta JSON\nestatus del pago"| Django
 
@@ -65,3 +66,8 @@ flowchart TD
 
     Flask <-->|"Llamadas API seguras y Webhooks"| Pasarelas
 ```
+
+Evidencia de funcionamiento:
+
+<img width="1440" height="900" alt="Screenshot 2026-09-30 at 8 18 03 AM" src="https://github.com/user-attachments/assets/cb76db93-1bfd-4eca-8c31-beb9a09ffa4e" />
+
