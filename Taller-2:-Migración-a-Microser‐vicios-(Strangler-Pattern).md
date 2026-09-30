@@ -69,5 +69,10 @@ flowchart TD
 
 Evidencia de funcionamiento:
 
-<img width="1440" height="900" alt="Screenshot 2026-09-30 at 8 18 03 AM" src="https://github.com/user-attachments/assets/cb76db93-1bfd-4eca-8c31-beb9a09ffa4e" />
-
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/cb76db93-1bfd-4eca-8c31-beb9a09ffa4e"
+    alt="Screenshot 2026-09-30"
+    width="1000"
+  />
+</p>
