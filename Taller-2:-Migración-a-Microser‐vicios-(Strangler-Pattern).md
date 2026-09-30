@@ -25,3 +25,6 @@ Es importante mencionar que, a pesar de que hubo otro módulo con las mismas car
 
 Esto transformara CarFit en un sistema mas robusto pero también mas complejo. Se obtendrá resiliencia y un manejo de excepcionalidades, por ejemplo, si algún modulo colapsa, el microservicio de Flask seguirá funcionando y procesando transacciones, así permitiendo proteger las credenciales financieras en un entorno cerrado. Por otro lado, se asumirán nuevos retos técnicos, debido a que la comunicación interna añadirá una latencia de red, el rastreo de errores exigirá revisar logs en dos aplicaciones distintas.
 
+## Justificación separación técnica 
+
+Con flask no tenemos la necesidad de migrar el frontend y crear una base de datos individual a la que ya se tiene en django. Esto nos conviene para tener una migración no tan compleja ayudándonos de tecnologías como Nginx y solo dejando la lógica que se tiene de un módulo con flask, ayudando a una mejora de eficiencia en el proyecto.
