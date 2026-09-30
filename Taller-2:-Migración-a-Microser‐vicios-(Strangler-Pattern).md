@@ -1,0 +1,1 @@
+Migración a Microser-vicios (Strangler Pattern
