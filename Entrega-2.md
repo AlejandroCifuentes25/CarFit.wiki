@@ -39,3 +39,64 @@
 | Health checks de pagos, publicaciones y compras | **Flask** |
 
 **Importante:** Flask comparte sesiones y base de datos con Django, y reutiliza sus modelos y servicios. Las rutas Django permanecen como alternativa; la migración es gradual, no una separación completa. El stack integrado se accede por Nginx en `http://127.0.0.1:8000`.
+
+## Diagrama de la nueva arquitectura
+La arquitectura evolucionó de un monolito en Django hacia un ecosistema híbrido desplegado en una instancia **EC2 de AWS Academy** y orquestado mediante **Docker Compose**. **Nginx** actúa como API Gateway aplicando el **Strangler Fig Pattern** para enrutar las peticiones hacia los microservicios **Flask** (`payments`, `accounts`, `publications`, `shopping`) y el monolito **Django**, apoyándose en **PostgreSQL** para la persistencia y en **Redis + Celery** como Message Broker para el procesamiento asíncrono de notificaciones y reportes.
+```mermaid
+flowchart TD
+    classDef proxy fill:#4A4A4A,color:white,stroke:#333,stroke-width:2px;
+    classDef django fill:#092E20,color:white,stroke:#44b78b,stroke-width:2px;
+    classDef flask fill:#FFFFFF,color:black,stroke:#000000,stroke-width:2px;
+    classDef broker fill:#b91c1c,color:white,stroke:#7f1d1d,stroke-width:2px;
+    classDef db fill:#336791,color:white,stroke:#fff,stroke-width:2px;
+    classDef external fill:#ddd,color:black,stroke:#333,stroke-dasharray: 5 5;
+    Cliente((Usuario / Aliado HTTP))
+    subgraph AWS_Academy_EC2_Docker_Compose["AWS Academy EC2 - Docker Compose"]
+        Nginx{"Nginx - API Gateway\nPuerto 8000:80"}:::proxy
+        Django["Monolito Django :8000\nWeb Legacy, /api/v1/*, Resenas, Papeles, i18n"]:::django
+        FlaskPagos["Flask Pagos :5001\n/api/v2/pagos/*"]:::flask
+        FlaskCuentas["Flask Cuentas y Sistema :5002\n/api/v2/*, /admin/v2/*, /api/v2/sistema/"]:::flask
+        FlaskPub["Flask Publicaciones :5003\n/publicaciones/v2/*"]:::flask
+        FlaskComp["Flask Compras y Carrito :5004\n/compras/v2/*"]:::flask
+        Broker["Message Broker: Redis + Celery\nNotificaciones y Reportes Asincronos"]:::broker
+        DB[("Base de Datos PostgreSQL\n+ Volumen Media")]:::db
+    end
+    Externos["APIs de Terceros via Adapter\nPasarelas de Pago, RUNT y Equipo Aliado"]:::external
+    Cliente ==>|"Peticiones HTTP"| Nginx
+    Nginx ==>|"Rutas Legacy: /, /api/v1/*"| Django
+    Nginx ==>|"/api/v2/pagos/*"| FlaskPagos
+    Nginx ==>|"/api/v2/* y /admin/v2/*"| FlaskCuentas
+    Nginx ==>|"/publicaciones/v2/*"| FlaskPub
+    Nginx ==>|"/compras/v2/*"| FlaskComp
+    Django & FlaskPagos & FlaskPub -.->|"Eventos Asincronos"| Broker
+    Django & FlaskPagos & FlaskCuentas & FlaskPub & FlaskComp -->|"Lectura y Escritura"| DB
+    Django & FlaskPagos & FlaskPub <-->|"Patron Adapter"| Externos
+```
+
+## Diagrama de secuencia de la arquitectura híbrida y asíncrona
+
+El siguiente diagrama de secuencia muestra cómo interactúan el **API Gateway (Nginx)** en **AWS EC2**, los **Microservicios Flask**, el **Patrón Adapter** para servicios externos, la base de datos **PostgreSQL** y el **Message Broker (Redis + Celery)** para ejecutar notificaciones y reportes en segundo plano sin bloquear la respuesta al usuario:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuario / Cliente HTTP
+    participant N as Nginx API Gateway (AWS EC2)
+    participant F as Microservicio Flask (Pagos / Publicaciones)
+    participant A as Adapter (PasarelaPago / ValidadorDocumental)
+    participant DB as PostgreSQL
+    participant R as Redis (Message Broker)
+    participant C as Celery Worker
+
+    U->>N: POST /api/v2/pagos o /publicaciones/v2/nuevo
+    N->>F: Enruta peticion segun prefijo (Strangler Pattern)
+    F->>A: Procesa cobro / Valida documentos (Inversion de Dependencias)
+    A-->>F: Resultado de operacion externa
+    F->>DB: Persiste transaccion (Pago / Articulo / Bitacora)
+    DB-->>F: Confirmacion de escritura
+    F-)R: Publica tarea asincrona en cola (.delay)
+    F-->>N: HTTP 201 Created (JSON / Redirect)
+    N-->>U: Respuesta inmediata al cliente
+    R-)C: Consume mensaje de la cola en segundo plano
+    C->>C: Envia correo de comprobante / Genera reporte
+```
