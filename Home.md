@@ -3,7 +3,7 @@
 **Entregables**
 
 1. [Entrega 1:  Núcleo de Negocio y Exposición de API Profesional](https://github.com/AlejandroCifuentes25/CarFit/wiki/Entrega-%231)
-2. [Entrega 2: Migración a Microservicios, Integración y Resiliencia](https://github.com/AlejandroCifuentes25/CarFit/wiki/Migración-a-Microservicios,-Integración-y-Resiliencia)
+2. [Entrega 2: Migración a Microservicios, Integración y Resiliencia](https://github.com/AlejandroCifuentes25/CarFit/wiki/Entrega-2)
 
 **Talleres**
 
