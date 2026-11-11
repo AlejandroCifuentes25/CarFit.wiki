@@ -79,24 +79,34 @@ El siguiente diagrama de secuencia muestra cómo interactúan el **API Gateway (
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    actor U as Usuario / Cliente HTTP
-    participant N as Nginx API Gateway (AWS EC2)
-    participant F as Microservicio Flask (Pagos / Publicaciones)
-    participant A as Adapter (PasarelaPago / ValidadorDocumental)
+    actor V as Vendedor
+    participant N as Nginx
+    participant F as Flask Publicaciones
     participant DB as PostgreSQL
-    participant R as Redis (Message Broker)
+    participant R as Redis
     participant C as Celery Worker
 
-    U->>N: POST /api/v2/pagos o /publicaciones/v2/nuevo
-    N->>F: Enruta peticion segun prefijo (Strangler Pattern)
-    F->>A: Procesa cobro / Valida documentos (Inversion de Dependencias)
-    A-->>F: Resultado de operacion externa
-    F->>DB: Persiste transaccion (Pago / Articulo / Bitacora)
-    DB-->>F: Confirmacion de escritura
-    F-)R: Publica tarea asincrona en cola (.delay)
-    F-->>N: HTTP 201 Created (JSON / Redirect)
-    N-->>U: Respuesta inmediata al cliente
-    R-)C: Consume mensaje de la cola en segundo plano
-    C->>C: Envia correo de comprobante / Genera reporte
+    V->>N: POST /publicaciones/v2/nuevo/repuesto/
+    N->>F: Reenvía la solicitud
+    F->>F: Valida el formulario
+
+    alt Formulario inválido
+        F-->>N: Devuelve el formulario con errores
+        N-->>V: Muestra los campos que debe corregir
+    else Publicación exitosa
+        F->>DB: Guarda el repuesto y el evento en la misma transacción
+        DB-->>F: Confirma la transacción
+        F->>R: Encola la tarea con el ID del evento
+
+        par Respuesta al vendedor
+            F-->>N: HTTP 302 a la página de confirmación
+            N-->>V: Redirige al navegador
+        and Notificación en segundo plano
+            R-->>C: Entrega la tarea
+            C->>DB: Consulta el evento y el repuesto
+            C->>C: Registra el aviso en modo MOCK
+            C->>DB: Marca el evento como procesado
+        end
+    end
 ```
+
